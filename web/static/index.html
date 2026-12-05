@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Классификатор сложности текста для РКИ</title>
+<style>
+  :root { --bg:#f7f7fb; --card:#fff; --ink:#1c1c28; --muted:#6b6b7b; --accent:#4a5cf5; --a:#2e9e5b; --b:#d99a1c; --c:#c94343; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 860px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 16px; }
+  textarea { width: 100%; min-height: 140px; padding: 12px; border: 1px solid #d9d9e3; border-radius: 10px; font: inherit; resize: vertical; }
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+  button { background: var(--accent); color: #fff; border: 0; padding: 10px 18px; border-radius: 10px; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .err { color: #b00020; background: #ffe9ec; padding: 10px 12px; border-radius: 10px; }
+  .level { font-size: 2.2rem; font-weight: 700; }
+  .level.A { color: var(--a); } .level.B { color: var(--b); } .level.C { color: var(--c); }
+  .bars { display: grid; gap: 8px; margin-top: 12px; }
+  .bar { display: grid; grid-template-columns: 24px 1fr 56px; gap: 8px; align-items: center; }
+  .bar .track { height: 10px; background: #ececf3; border-radius: 6px; overflow: hidden; }
+  .bar .fill { height: 100%; }
+  .bar.A .fill { background: var(--a); } .bar.B .fill { background: var(--b); } .bar.C .fill { background: var(--c); }
+  .factors { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; color: var(--muted); font-size: .9rem; }
+  .output { white-space: pre-wrap; line-height: 1.6; }
+  .hl-long { background: #fff3c4; border-radius: 3px; }
+  .hl-rare { border-bottom: 2px solid #4a5cf5; }
+  .legend { font-size: .85rem; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Классификатор сложности текста для РКИ</h1>
+  <p class="sub">Вставьте русский текст — сервис определит уровень A / B / C и покажет, что делает его сложным.</p>
+
+  <div class="card">
+    <textarea id="text" placeholder="Вставьте русский текст (от 3 слов до 5 000 символов)…"></textarea>
+    <div class="row">
+      <button id="go">Анализировать</button>
+      <span class="meta" id="meta"></span>
+    </div>
+    <div id="error" class="err" hidden></div>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <div class="level" id="level">—</div>
+    <div class="bars" id="bars"></div>
+    <div class="factors" id="factors"></div>
+    <div class="legend">Жёлтым — длинные предложения, синим подчёркнуты редкие слова.</div>
+    <div class="output" id="output"></div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const textEl = $("text"), goEl = $("go"), metaEl = $("meta");
+const errEl = $("error"), resEl = $("result");
+
+function showError(message) {
+  errEl.textContent = message;
+  errEl.hidden = false;
+}
+
+function clearError() { errEl.hidden = true; errEl.textContent = ""; }
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+
+function renderHighlights(text, highlights) {
+  const marks = [];
+  for (const s of highlights.long_sentences || []) marks.push({ ...s, cls: "hl-long" });
+  for (const w of highlights.rare_words || []) marks.push({ ...w, cls: "hl-rare" });
+  marks.sort((a, b) => a.start - b.start || b.end - a.end);
+  let html = "", pos = 0;
+  for (const m of marks) {
+    if (m.start < pos) continue;
+    html += escapeHtml(text.slice(pos, m.start));
+    html += `<span class="${m.cls}">${escapeHtml(text.slice(m.start, m.end))}</span>`;
+    pos = m.end;
+  }
+  html += escapeHtml(text.slice(pos));
+  return html;
+}
+
+function renderResult(text, result, meta) {
+  $("level").textContent = "Уровень " + result.level;
+  $("level").className = "level " + result.level;
+
+  const bars = $("bars");
+  bars.innerHTML = "";
+  for (const cls of ["A", "B", "C"]) {
+    const p = result.all_scores[cls] ?? 0;
+    const row = document.createElement("div");
+    row.className = "bar " + cls;
+    row.innerHTML = `<span>${cls}</span><div class="track"><div class="fill" style="width:${(p*100).toFixed(1)}%"></div></div><span>${(p*100).toFixed(1)}%</span>`;
+    bars.appendChild(row);
+  }
+
+  $("factors").textContent =
+    `Длинных предложений: ${result.factors.long_sentences} · Редких слов: ${result.factors.rare_words} · Глубина синтаксиса: ${result.factors.syntax_depth}`;
+
+  $("output").innerHTML = renderHighlights(text, result.highlights || {});
+  metaEl.textContent = `${meta.chars} символов · ${meta.took_ms} мс`;
+  resEl.hidden = false;
+}
+
+async function analyze() {
+  clearError();
+  const text = textEl.value;
+  if (!text.trim()) { showError("Введите текст"); return; }
+
+  goEl.disabled = true;
+  metaEl.textContent = "Анализирую…";
+  try {
+    const r = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, lang: "ru", mode: "complexity" })
+    });
+    const data = await r.json();
+    if (!r.ok) { showError(data.message || "Ошибка запроса"); metaEl.textContent = ""; resEl.hidden = true; return; }
+    renderResult(text, data.result, data.meta);
+  } catch (e) {
+    showError("Не удалось связаться с сервером: " + e.message);
+    metaEl.textContent = "";
+  } finally {
+    goEl.disabled = false;
+  }
+}
+
+goEl.addEventListener("click", analyze);
+</script>
+</body>
+</html>
