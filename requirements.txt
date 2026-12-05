@@ -1,8 +1,8 @@
 # Серверная часть
-fastapi
-uvicorn[standard]
-requests
-pydantic
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+requests==2.34.2
+pydantic==2.14.4
 
 # Обработка данных и классификация
 scikit-learn==1.6.1
