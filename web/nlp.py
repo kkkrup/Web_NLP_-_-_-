@@ -9,9 +9,7 @@
 """
 
 import re
-from pathlib import Path
-from functools import lru_cache
-import joblib
+from models.predict import predict as model_predict
 
 # --- Константы из контракта API ---
 MAX_CHARS = 5000
@@ -33,30 +31,6 @@ STOPWORDS = {
     "надо", "для", "мы", "их", "чем", "была", "без", "чего", "раз", "себе", "под",
     "будет", "тогда", "кто", "этот", "того", "потому", "этого", "какой", "это",
 }
-
-
-MODEL_PATH = Path(__file__).resolve().parent / "model.joblib"
-
-
-class ModelUnavailable(RuntimeError):
-    """Вызывается, когда ML-модель не загрузилась (сервис должен вернуть 503)."""
-    pass
-
-
-@lru_cache(maxsize=1)
-def load_model():
-    """Загружает модель один раз. Если файла нет или он битый — ModelUnavailable."""
-    try:
-        return joblib.load(MODEL_PATH)
-    except Exception as error:
-        raise ModelUnavailable(f"model_unavailable: {error}")
-
-
-def predict_proba(text: str) -> dict:
-    """Вероятности классов A/B/C от модели. Ключи — строки."""
-    model = load_model()
-    proba = model.predict_proba([text])[0]
-    return {str(label): float(p) for label, p in zip(model.classes_, proba)}
 
 
 def validate_text(text: str):
@@ -158,14 +132,15 @@ def analyze(text: str, mode: str = "complexity") -> dict:
                 })
 
         # 3. Вероятности от модели
-        probs = predict_proba(text)
-
+        prediction = model_predict(text)
+        probs = prediction["all_scores"]
+        
         # 4. score из вероятностей: 0 — точно A, 100 — точно C
         score = round(50 * probs["B"] + 100 * probs["C"])
         score = max(0, min(100, score))
 
         # 5. level — класс с максимальной вероятностью
-        level = max(probs, key=probs.get)
+        level = prediction["level"]
 
         # 6. Округление all_scores до 3 знаков с корректировкой суммы до 1.0
         all_scores = {k: round(v, 3) for k, v in probs.items()}
