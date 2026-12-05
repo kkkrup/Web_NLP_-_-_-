@@ -6,6 +6,12 @@
 # uvicorn==
 
 # Обработка и модель
-# pandas==
-# scikit-learn==
-# transformers==
+fastapi
+uvicorn[standard]
+requests
+pydantic
+scikit-learn==1.6.1
+joblib==1.6.0
+pandas==2.2.3
+numpy==2.4.6
+scipy==1.16.3
