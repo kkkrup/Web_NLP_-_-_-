@@ -108,8 +108,6 @@ def analyze(text: str, mode: str = "complexity") -> dict:
     # ——— Основной режим: Оценка сложности (complexity) ———
 
     if mode == "complexity":
-        # TODO: В будущем здесь будет вызов модели.
-        # Пока используем эвристическую заглушку.
 
         # 1. Поиск длинных предложений (индексы start/end в ИСХОДНОМ тексте)
         long_sentences_highlights = []
@@ -135,7 +133,10 @@ def analyze(text: str, mode: str = "complexity") -> dict:
                 })
 
         # 3. Вероятности от модели
-        prediction = model_predict(text)
+        try:
+            prediction = model_predict(text)
+        except Exception as error:
+            raise ModelUnavailable(str(error)) from error
         probs = prediction["all_scores"]
         level = prediction["level"]
         
