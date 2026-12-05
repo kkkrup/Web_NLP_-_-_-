@@ -35,9 +35,12 @@ STOPWORDS = {
 }
 
 
+MODEL_PATH = Path(__file__).resolve().parent / "model.joblib"
+
+
 class ModelUnavailable(RuntimeError):
     """Вызывается, когда ML-модель не загрузилась (сервис должен вернуть 503)."""
-    MODEL_PATH = Path(__file__).resolve().parent / "model.joblib"
+    pass
 
 
 @lru_cache(maxsize=1)
@@ -54,7 +57,6 @@ def predict_proba(text: str) -> dict:
     model = load_model()
     proba = model.predict_proba([text])[0]
     return {str(label): float(p) for label, p in zip(model.classes_, proba)}
-    pass
 
 
 def validate_text(text: str):
@@ -168,9 +170,6 @@ def analyze(text: str, mode: str = "complexity") -> dict:
         # 6. Округление all_scores до 3 знаков с корректировкой суммы до 1.0
         all_scores = {k: round(v, 3) for k, v in probs.items()}
         diff = round(1.0 - sum(all_scores.values()), 3)
-        if diff != 0:
-            max_key = max(all_scores, key=all_scores.get)
-            all_scores[max_key] = round(all_scores[max_key] + diff, 3)
 
         if diff != 0:
             # Находим класс с максимальной вероятностью и добавляем к нему остаток
