@@ -27,8 +27,8 @@ uvicorn web.main:app --reload
 Пока сервер работает, в **другом** окне терминала:
 
 ```bash
-python test_api.py
-python test_contract.py
+python web/test_api.py
+python web/test_contract.py
 ```
 
 Модуль анализа можно проверить и без сервера:
