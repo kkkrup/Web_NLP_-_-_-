@@ -17,7 +17,7 @@
 ## Запуск
 
 ```bash
-pip install -r requirements.txt
+cd web
 uvicorn main:app --reload
 ```
 
