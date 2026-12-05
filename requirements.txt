@@ -1,19 +1,15 @@
-# Версии фиксируются со знаком == .
-# Получить текущий список: pip freeze > requirements.txt
-
 # Серверная часть
 fastapi
 uvicorn[standard]
 requests
 pydantic
 
-# Обработка и модель
-fastapi
-uvicorn[standard]
-requests
-pydantic
+# Обработка данных и классификация
 scikit-learn==1.6.1
 joblib==1.6.0
 pandas==2.2.3
 numpy==2.4.6
 scipy==1.16.3
+
+# Визуализация результатов экспериментов
+matplotlib==3.10.0
