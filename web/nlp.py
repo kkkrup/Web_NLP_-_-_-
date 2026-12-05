@@ -138,7 +138,6 @@ def analyze(text: str, mode: str = "complexity") -> dict:
         except Exception as error:
             raise ModelUnavailable(str(error)) from error
         probs = prediction["all_scores"]
-        level = prediction["level"]
         
         # 4. score из вероятностей: 0 — точно A, 100 — точно C
         score = round(50 * probs["B"] + 100 * probs["C"])
