@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, StrictStr
 from fastapi.responses import FileResponse
 from pathlib import Path
 
-from nlp import MAX_CHARS, MIN_WORDS, MODES, ModelUnavailable, analyze
+from web.nlp import MAX_CHARS, MIN_WORDS, MODES, ModelUnavailable, analyze
 
 app = FastAPI(
     title="Классификатор сложности текста для РКИ",
