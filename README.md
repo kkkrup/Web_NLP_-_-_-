@@ -65,9 +65,7 @@ pip install -r requirements.txt
 uvicorn web.main:app --reload**
 ```
 
-**Сервис:**
-```bash
-будет доступен по адресу http://127.0.0.1:8000.
+**Сервис:** будет доступен по адресу http://127.0.0.1:8000.
 ```
 
 Документация API: http://127.0.0.1:8000/docs
