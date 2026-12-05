@@ -18,6 +18,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StrictStr
+from fastapi.responses import FileResponse
 
 from nlp import MAX_CHARS, MIN_WORDS, MODES, ModelUnavailable, analyze
 
@@ -211,6 +212,9 @@ def modes():
 def health():
     return {"status": "ok", "requests": len(HISTORY)}
 
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse("static/index.html")
 
 @app.get("/api/history")
 def history(limit: int = Query(10, ge=1, le=100)):
