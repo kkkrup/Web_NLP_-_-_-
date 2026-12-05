@@ -63,7 +63,7 @@ pip install -r requirements.txt
 **Модель:**
 ```bash
 # из корня проекта
-uvicorn web.main:app --reload**
+uvicorn web.main:app --reload
 ```
 
 **Сервис:** будет доступен по адресу http://127.0.0.1:8000.
@@ -75,7 +75,7 @@ uvicorn web.main:app --reload**
 
 ## Контракт API
 
-См. [docs/04_Контракт_API.md](docs/04_Контракт_API.md) и [web/API.md](API.md).
+См. [docs/04_Контракт_API_1.1.md](docs/04_Контракт_API_1.1.md) и [web/API.md](web/API.md).
 
 ## Структура
 
