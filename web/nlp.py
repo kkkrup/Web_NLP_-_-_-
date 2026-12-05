@@ -9,6 +9,9 @@
 """
 
 import re
+from pathlib import Path
+from functools import lru_cache
+import joblib
 
 # --- Константы из контракта API ---
 MAX_CHARS = 5000
@@ -34,6 +37,23 @@ STOPWORDS = {
 
 class ModelUnavailable(RuntimeError):
     """Вызывается, когда ML-модель не загрузилась (сервис должен вернуть 503)."""
+    MODEL_PATH = Path(__file__).resolve().parent / "model.joblib"
+
+
+@lru_cache(maxsize=1)
+def load_model():
+    """Загружает модель один раз. Если файла нет или он битый — ModelUnavailable."""
+    try:
+        return joblib.load(MODEL_PATH)
+    except Exception as error:
+        raise ModelUnavailable(f"model_unavailable: {error}")
+
+
+def predict_proba(text: str) -> dict:
+    """Вероятности классов A/B/C от модели. Ключи — строки."""
+    model = load_model()
+    proba = model.predict_proba([text])[0]
+    return {str(label): float(p) for label, p in zip(model.classes_, proba)}
     pass
 
 
@@ -135,33 +155,22 @@ def analyze(text: str, mode: str = "complexity") -> dict:
                     "end": match.end()
                 })
 
-        # 3. Расчет score (0-100, где 100 - максимально сложно)
-        avg_sent_len = len(words_lower) / max(len(sentences), 1)
-        ratio_long_words = len(rare_words_highlights) / max(len(words_lower), 1)
+        # 3. Вероятности от модели
+        probs = predict_proba(text)
 
-        # Формула-заглушка: штраф за длинные предложения и длинные слова
-        score = min(100, round(avg_sent_len * 2.5 + ratio_long_words * 40))
+        # 4. score из вероятностей: 0 — точно A, 100 — точно C
+        score = round(50 * probs["B"] + 100 * probs["C"])
+        score = max(0, min(100, score))
 
-        # 4. Генерация вероятностей (all_scores) на основе score.
-        # Задаем базовые центры сложности для классов A, B, C.
-        def get_prob(score_val, center):
-            distance = abs(score_val - center)
-            return max(0.01, 1.0 / (1.0 + (distance / 15) ** 2))
-
-        p_a = get_prob(score, 15)
-        p_b = get_prob(score, 50)
-        p_c = get_prob(score, 85)
-
-        # Нормализация, чтобы сумма была 1.0
-        total_prob = p_a + p_b + p_c
-        probs = {"A": p_a / total_prob, "B": p_b / total_prob, "C": p_c / total_prob}
-
-        # 5. Выбор максимальной вероятности и согласование с уровнем
+        # 5. level — класс с максимальной вероятностью
         level = max(probs, key=probs.get)
 
-        # 6. Округление и корректировка суммы до ровно 1.0
+        # 6. Округление all_scores до 3 знаков с корректировкой суммы до 1.0
         all_scores = {k: round(v, 3) for k, v in probs.items()}
         diff = round(1.0 - sum(all_scores.values()), 3)
+        if diff != 0:
+            max_key = max(all_scores, key=all_scores.get)
+            all_scores[max_key] = round(all_scores[max_key] + diff, 3)
 
         if diff != 0:
             # Находим класс с максимальной вероятностью и добавляем к нему остаток
