@@ -67,7 +67,7 @@ uvicorn web.main:app --reload**
 
 **Сервис:**
 ```bash
-uvicorn web.main:app --reload
+будет доступен по адресу http://127.0.0.1:8000.
 ```
 
 Документация API: http://127.0.0.1:8000/docs
