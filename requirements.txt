@@ -2,8 +2,10 @@
 # Получить текущий список: pip freeze > requirements.txt
 
 # Серверная часть
-# fastapi==
-# uvicorn==
+fastapi
+uvicorn[standard]
+requests
+pydantic
 
 # Обработка и модель
 fastapi
