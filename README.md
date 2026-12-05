@@ -55,7 +55,7 @@
 ## Установка
 
 ```bash
-git clone https://github.com/kkkrup/Web_NLP_-_-_-/tree/main
+git clone https://github.com/kkkrup/Web_NLP_-_-_-.git
 cd Web_NLP_-_-_-
 pip install -r requirements.txt
 ```
