@@ -10,6 +10,9 @@
 
 import re
 from models.predict import predict as model_predict
+class ModelUnavailable(RuntimeError):
+    """Вызывается, когда ML-модель не загрузилась (сервис должен вернуть 503)."""
+    pass
 
 # --- Константы из контракта API ---
 MAX_CHARS = 5000
@@ -134,6 +137,7 @@ def analyze(text: str, mode: str = "complexity") -> dict:
         # 3. Вероятности от модели
         prediction = model_predict(text)
         probs = prediction["all_scores"]
+        level = prediction["level"]
         
         # 4. score из вероятностей: 0 — точно A, 100 — точно C
         score = round(50 * probs["B"] + 100 * probs["C"])
