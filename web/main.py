@@ -216,6 +216,10 @@ def health():
 def index():
     return FileResponse("static/index.html")
 
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse("static/index.html")
+
 @app.get("/api/history")
 def history(limit: int = Query(10, ge=1, le=100)):
     return {"history": list(reversed(HISTORY[-limit:]))}     # новые сверху
