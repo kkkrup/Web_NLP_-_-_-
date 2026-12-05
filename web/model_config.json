@@ -1,0 +1,133 @@
+{
+    "model": "LR + TF-IDF слов и символов",
+    "python_version": "3.13.18",
+    "library_versions": {
+        "pandas": "2.2.3",
+        "numpy": "2.4.6",
+        "scipy": "1.16.3",
+        "scikit-learn": "1.6.1",
+        "joblib": "1.6.0",
+        "matplotlib": "3.10.0"
+    },
+    "random_state": 42,
+    "classes": [
+        "A",
+        "B",
+        "C"
+    ],
+    "dataset": {
+        "total_size": 8094,
+        "train_size": 6482,
+        "test_size": 1612,
+        "fit_size": 5188,
+        "validation_size": 1294
+    },
+    "features": {
+        "word_features": 30000,
+        "char_features": 50000,
+        "total_features": 80000
+    },
+    "hyperparameters": {
+        "word_tfidf": {
+            "analyzer": "word",
+            "binary": false,
+            "decode_error": "strict",
+            "dtype": "<class 'numpy.float64'>",
+            "encoding": "utf-8",
+            "input": "content",
+            "lowercase": true,
+            "max_df": 1.0,
+            "max_features": 30000,
+            "min_df": 2,
+            "ngram_range": [
+                1,
+                2
+            ],
+            "norm": "l2",
+            "preprocessor": null,
+            "smooth_idf": true,
+            "stop_words": null,
+            "strip_accents": null,
+            "sublinear_tf": true,
+            "token_pattern": "(?u)\\b\\w\\w+\\b",
+            "tokenizer": null,
+            "use_idf": true,
+            "vocabulary": null
+        },
+        "char_tfidf": {
+            "analyzer": "char_wb",
+            "binary": false,
+            "decode_error": "strict",
+            "dtype": "<class 'numpy.float64'>",
+            "encoding": "utf-8",
+            "input": "content",
+            "lowercase": true,
+            "max_df": 1.0,
+            "max_features": 50000,
+            "min_df": 2,
+            "ngram_range": [
+                3,
+                5
+            ],
+            "norm": "l2",
+            "preprocessor": null,
+            "smooth_idf": true,
+            "stop_words": null,
+            "strip_accents": null,
+            "sublinear_tf": true,
+            "token_pattern": "(?u)\\b\\w\\w+\\b",
+            "tokenizer": null,
+            "use_idf": true,
+            "vocabulary": null
+        },
+        "classifier": {
+            "C": 1.0,
+            "class_weight": "balanced",
+            "dual": false,
+            "fit_intercept": true,
+            "intercept_scaling": 1,
+            "l1_ratio": null,
+            "max_iter": 1000,
+            "multi_class": "deprecated",
+            "n_jobs": null,
+            "penalty": "l2",
+            "random_state": 42,
+            "solver": "lbfgs",
+            "tol": 0.0001,
+            "verbose": 0,
+            "warm_start": false
+        }
+    },
+    "metrics": {
+        "validation_accuracy": 0.8415765069551777,
+        "validation_macro_f1": 0.6990675544202772,
+        "test_accuracy": 0.8430521091811415,
+        "test_macro_f1": 0.6954792861840815,
+        "correct_predictions": 1359,
+        "incorrect_predictions": 253
+    },
+    "performance": {
+        "model_size_mib": 2.374483108520508,
+        "training_time_seconds": 8.8216450609998,
+        "prediction_speed": [
+            {
+                "Тип текста": "Обычный текст",
+                "Количество символов": 166,
+                "Количество измерений": 30,
+                "Среднее время, мс": 2.313334499952665,
+                "Медианное время, мс": 2.0986799995625915,
+                "Минимальное время, мс": 1.9500589996823692,
+                "Максимальное время, мс": 3.926479000256222
+            },
+            {
+                "Тип текста": "Длинный текст",
+                "Количество символов": 5000,
+                "Количество измерений": 30,
+                "Среднее время, мс": 7.002572266689337,
+                "Медианное время, мс": 6.770459000108531,
+                "Минимальное время, мс": 6.3584380004613195,
+                "Максимальное время, мс": 8.870347999618389
+            }
+        ]
+    }
+}
