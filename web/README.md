@@ -17,8 +17,7 @@
 ## Запуск
 
 ```bash
-cd web
-uvicorn main:app --reload
+uvicorn web.main:app --reload
 ```
 
 Сервер поднимется на http://127.0.0.1:8000. Документация и ручная проверка — http://127.0.0.1:8000/docs. Остановить: Ctrl+C.
