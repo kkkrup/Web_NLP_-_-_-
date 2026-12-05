@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StrictStr
 from fastapi.responses import FileResponse
+from pathlib import Path
 
 from nlp import MAX_CHARS, MIN_WORDS, MODES, ModelUnavailable, analyze
 
@@ -212,10 +213,12 @@ def modes():
 def health():
     return {"status": "ok", "requests": len(HISTORY)}
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
 @app.get("/", include_in_schema=False)
 def index():
-    return FileResponse("static/index.html")
-
+    return FileResponse(STATIC_DIR / "index.html")
 @app.get("/api/history")
 def history(limit: int = Query(10, ge=1, le=100)):
     return {"history": list(reversed(HISTORY[-limit:]))}     # новые сверху
