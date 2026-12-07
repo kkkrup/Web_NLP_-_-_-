@@ -77,7 +77,7 @@ def analyze(text: str, mode: str = "complexity") -> dict:
 
     # ——— Учебные режимы (stats, freq, longest) ———
 
-    if mode == "stats":
+    if mode == "stats": # статистика
         return {
             "words": len(words_lower),
             "unique": len(set(words_lower)),
@@ -86,7 +86,7 @@ def analyze(text: str, mode: str = "complexity") -> dict:
             "avg_sentence": round(len(words_lower) / max(len(sentences), 1), 1),
         }
 
-    if mode == "freq":
+    if mode == "freq": # частотный анализ
         meaningful = [w for w in words_lower if w not in STOPWORDS and len(w) > 2]
         counts = {}
         for w in meaningful:
@@ -98,7 +98,7 @@ def analyze(text: str, mode: str = "complexity") -> dict:
             "total_counted": len(meaningful)
         }
 
-    if mode == "longest":
+    if mode == "longest": # самые длинные слова
         unique_words = sorted(set(words_lower), key=len, reverse=True)[:10]
         return {
             "words": unique_words,
