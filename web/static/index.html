@@ -60,18 +60,18 @@ const $ = (id) => document.getElementById(id);
 const textEl = $("text"), goEl = $("go"), metaEl = $("meta");
 const errEl = $("error"), resEl = $("result");
 
-function showError(message) {
+function showError(message) { // показывает ошибки
   errEl.textContent = message;
   errEl.hidden = false;
 }
 
 function clearError() { errEl.hidden = true; errEl.textContent = ""; }
 
-function escapeHtml(s) {
+function escapeHtml(s) { // защищает от XSS 
   return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
 
-function renderHighlights(text, highlights) {
+function renderHighlights(text, highlights) { // подсвечивает слова
   const marks = [];
   for (const s of highlights.long_sentences || []) marks.push({ ...s, cls: "hl-long" });
   for (const w of highlights.rare_words || []) marks.push({ ...w, cls: "hl-rare" });
@@ -109,7 +109,7 @@ function renderResult(text, result, meta) {
   resEl.hidden = false;
 }
 
-async function analyze() {
+async function analyze() { // отправляет текст на сервер
   clearError();
   const text = textEl.value;
   if (!text.trim()) { showError("Введите текст"); return; }
@@ -122,9 +122,9 @@ async function analyze() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, lang: "ru", mode: "complexity" })
     });
-    const data = await r.json();
+    const data = await r.json(); // обрабатывает ответ или ошибку
     if (!r.ok) { showError(data.message || "Ошибка запроса"); metaEl.textContent = ""; resEl.hidden = true; return; }
-    renderResult(text, data.result, data.meta);
+    renderResult(text, data.result, data.meta); // рисует результат
   } catch (e) {
     showError("Не удалось связаться с сервером: " + e.message);
     metaEl.textContent = "";
@@ -133,7 +133,7 @@ async function analyze() {
   }
 }
 
-goEl.addEventListener("click", analyze);
+goEl.addEventListener("click", analyze); // нажатие кнопки
 </script>
 </body>
 </html>
